@@ -4,14 +4,19 @@ name: Build NQ Share APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
-      - name: Checkout
+      - name: Checkout project
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -24,14 +29,25 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
-      - name: Generate Android project files
+      - name: Check project files
+        run: |
+          echo "Checking project structure"
+          ls -la
+          test -f pubspec.yaml
+          test -f lib/main.dart
+
+      - name: Generate Android platform
         run: flutter create --platforms=android --project-name nq_share .
 
-      - name: Install dependencies
+      - name: Get dependencies
         run: flutter pub get
 
-      - name: Build APK
+      - name: Analyze project
+        run: flutter analyze
+
+      - name: Build release APK
         run: flutter build apk --release
 
       - name: Upload APK
@@ -39,3 +55,5 @@ jobs:
         with:
           name: NQ-Share-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
