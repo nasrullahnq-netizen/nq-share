@@ -12,6 +12,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Backup manifest and main
+        run: |
+          mkdir -p /tmp/nq_backup
+          if [ -f android/app/src/main/AndroidManifest.xml ]; then
+            cp android/app/src/main/AndroidManifest.xml /tmp/nq_backup/AndroidManifest.xml
+          fi
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -23,6 +30,14 @@ jobs:
         with:
           flutter-version: '3.24.0'
           channel: stable
+
+      - name: Rebuild clean Android v2 project
+        run: |
+          rm -rf android
+          flutter create --platforms=android --org com.example --project-name nq_share .
+          if [ -f /tmp/nq_backup/AndroidManifest.xml ]; then
+            cp /tmp/nq_backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          fi
 
       - name: Install dependencies
         run: flutter pub get
