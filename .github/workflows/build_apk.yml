@@ -41,6 +41,16 @@ jobs:
       - name: Generate Android platform
         run: flutter create --platforms=android --project-name nq_share .
 
+      - name: Set Android compile SDK
+        run: |
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle
+          fi
+
+          sdkmanager "platforms;android-36"
+
       - name: Get dependencies
         run: flutter pub get
 
