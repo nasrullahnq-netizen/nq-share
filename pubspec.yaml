@@ -14,7 +14,6 @@ dependencies:
   permission_handler: ^11.3.0
   device_info_plus: ^10.1.0
   qr_flutter: ^4.1.0
-  mobile_scanner: ^6.0.0
   network_info_plus: ^6.0.0
 
 dev_dependencies:
