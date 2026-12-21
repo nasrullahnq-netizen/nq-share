@@ -12,7 +12,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Backup manifest and main
+      - name: Backup manifest
         run: |
           mkdir -p /tmp/nq_backup
           if [ -f android/app/src/main/AndroidManifest.xml ]; then
@@ -38,6 +38,7 @@ jobs:
           if [ -f /tmp/nq_backup/AndroidManifest.xml ]; then
             cp /tmp/nq_backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           fi
+          sed -i 's/org\.jetbrains\.kotlin\.android" version "[^"]*"/org.jetbrains.kotlin.android" version "2.0.21"/g' android/settings.gradle
 
       - name: Install dependencies
         run: flutter pub get
